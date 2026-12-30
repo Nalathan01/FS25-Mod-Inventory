@@ -583,7 +583,7 @@ internal static class Usage
         bool mismatch = false;
         if (context.Kind == "Spielordner")
         {
-            if (!string.IsNullOrEmpty(mapModName) && allSet.Contains(mapModName) && !(locations[mapModName] != null && locations[mapModName].InFolder)) mismatch = true;
+            if (!string.IsNullOrEmpty(mapModName) && !mapModName.StartsWith("pdlc_", StringComparison.OrdinalIgnoreCase) && allSet.Contains(mapModName) && !(locations[mapModName] != null && locations[mapModName].InFolder)) mismatch = true;
             List<string> activeMods = activeList.Where(a => !a.StartsWith("pdlc_", StringComparison.OrdinalIgnoreCase)).ToList();
             int notInFolder = activeMods.Count(a => !(locations.ContainsKey(a) && locations[a] != null && locations[a].InFolder));
             if (notInFolder >= 5 && notInFolder >= activeMods.Count / 4.0) mismatch = true;
@@ -601,11 +601,12 @@ internal static class Usage
                 if (missingDeps.Count > 0) warning = "braucht " + string.Join(", ", missingDeps.ToArray()) + ", im Spielstand aber nicht aktiv";
             }
             string st = status[n];
+            bool isDlc = n.StartsWith("pdlc_", StringComparison.OrdinalIgnoreCase);
             if (!mismatch && warning == null && (st == "Benutzt" || st == "Indirekt" || st == "Abhaengigkeit"))
             {
                 if (!isActive) warning = "im Spielstand benutzt, aber nicht aktiv: Objekte gehen beim naechsten Speichern verloren";
-                else if (locations[n] == null) warning = "im Spielstand benutzt, aber Mod-Datei fehlt: Objekte gehen beim naechsten Speichern verloren";
-                else if (!string.IsNullOrEmpty(folder) && !locations[n].InFolder) warning = "im Spielstand benutzt, liegt aber nicht im Mods-Ordner dieses Spielstands";
+                else if (!isDlc && locations[n] == null) warning = "im Spielstand benutzt, aber Mod-Datei fehlt: Objekte gehen beim naechsten Speichern verloren";
+                else if (!isDlc && !string.IsNullOrEmpty(folder) && !locations[n].InFolder) warning = "im Spielstand benutzt, liegt aber nicht im Mods-Ordner dieses Spielstands";
             }
             ModRow row = new ModRow();
             row.Name = n;
